@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodOrder</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{display:['Space Grotesk','sans-serif'],body:['DM Sans','sans-serif']}}}}
+</script>
+<style>
+:root,[data-theme="light"]{
+  --bg:#FFFBF7;--surface:#FFFFFF;--text:#1A1A1A;--text2:#8A8580;--border:#E8E2DB;
+  --input:#F8F5F0;--sidebar:#FFFFFF;--hover:#F5E6DD;--card:#FFFFFF;--shadow:rgba(0,0,0,0.06);
+  --primary:#C45D2C;--primary-h:#A84B23;--primary-l:#F5E6DD;--accent:#1E7A52;--accent-l:#D4F0E2;
+  --danger:#D44040;--danger-l:#FDE8E8;--success:#2D8659;--success-l:#D4F0E2;
+}
+[data-theme="dark"]{
+  --bg:#141416;--surface:#1E1E22;--text:#F0EDE8;--text2:#9A9590;--border:#32323A;
+  --input:#28282E;--sidebar:#1A1A1E;--hover:#2E2E34;--card:#222226;--shadow:rgba(0,0,0,0.3);
+  --primary:#E07040;--primary-h:#F08858;--primary-l:#3A2518;--accent:#2DA86A;--accent-l:#14382A;
+  --danger:#E85555;--danger-l:#3A1818;--success:#2DA86A;--success-l:#14382A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s;overflow:hidden;height:100vh}
+h1,h2,h3,h4,h5,h6{font-family:'Space Grotesk',sans-serif}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--text2)}
+.bg-app{background:var(--bg)}.bg-surface{background:var(--surface)}.bg-input{background:var(--input)}.bg-hover{background:var(--hover)}.bg-sidebar{background:var(--sidebar)}
+.text-app{color:var(--text)}.text-muted{color:var(--text2)}.text-primary{color:var(--primary)}.text-accent{color:var(--accent)}.text-danger{color:var(--danger)}
+.border-app{border-color:var(--border)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:10px;font-weight:600;font-size:14px;border:none;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-h)}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{opacity:.9}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{opacity:.9}
+.btn-ghost{background:transparent;color:var(--text);border:1.5px solid var(--border)}.btn-ghost:hover{background:var(--hover)}
+.btn-sm{padding:6px 14px;font-size:13px;border-radius:8px}
+.input{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--input);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;transition:border .2s;outline:none}
+.input:focus{border-color:var(--primary)}
+.input-error{border-color:var(--danger)!important}
+.error-text{color:var(--danger);font-size:12px;margin-top:4px;min-height:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 1px 3px var(--shadow);transition:all .2s}
+.card:hover{box-shadow:0 4px 12px var(--shadow)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.badge-primary{background:var(--primary-l);color:var(--primary)}.badge-accent{background:var(--accent-l);color:var(--accent)}.badge-danger{background:var(--danger-l);color:var(--danger)}.badge-success{background:var(--success-l);color:var(--success)}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:10px;color:var(--text2);font-weight:500;font-size:14px;transition:all .15s;cursor:pointer;text-decoration:none}
+.sidebar-link:hover{background:var(--hover);color:var(--text)}
+.sidebar-link.active{background:var(--primary-l);color:var(--primary);font-weight:600}
+.sidebar-link i{width:20px;text-align:center;font-size:15px}
+.toast{padding:14px 20px;border-radius:12px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:10px;animation:slideIn .3s ease;box-shadow:0 8px 24px rgba(0,0,0,0.15);max-width:380px}
+.toast-success{background:#065F46;color:#D1FAE5}.toast-error{background:#7F1D1D;color:#FEE2E2}.toast-info{background:#1E3A5F;color:#DBEAFE}
+.toast-exit{animation:slideOut .3s ease forwards}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+@keyframes fadeUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.fade-up{animation:fadeUp .4s ease}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9998;animation:fadeIn .2s}
+.modal-box{background:var(--surface);border-radius:16px;padding:28px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;animation:scaleIn .25s ease;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{transform:scale(0.95);opacity:0}to{transform:scale(1);opacity:1}}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.cat-tab{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:1.5px solid var(--border);background:transparent;color:var(--text2);white-space:nowrap}
+.cat-tab:hover{border-color:var(--primary);color:var(--primary)}.cat-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8580' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+@media(max-width:767px){.sidebar-mobile{position:fixed;inset:0;z-index:100;animation:fadeIn .2s}.sidebar-mobile .sidebar-inner{position:absolute;left:0;top:0;bottom:0;width:280px;background:var(--sidebar);border-right:1px solid var(--border);z-index:101;padding:20px;display:flex;flex-direction:column}.sidebar-mobile .sidebar-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.4);z-index:100}}
+.week-col{min-width:0;flex:1;min-width:140px}
+@media(max-width:767px){.week-col{min-width:100%}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-container" style="position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px"></div>
+<div id="modal-root"></div>
+<script>
+/* ========== TRANSLATIONS ========== */
+const T={
+en:{
+appName:'FoodOrder',appTagline:'Simple & Smart Food Ordering',signIn:'Sign In',signUp:'Sign Up',signOut:'Sign Out',
+fullName:'Full Name',email:'E-mail',username:'Username',password:'Password',confirmPassword:'Confirm Password',
+registerAsAdmin:'Register as Administrator',noAccount:"Don't have an account?",hasAccount:'Already have an account?',
+signInTitle:'Welcome Back',signInSub:'Sign in to continue ordering',signUpTitle:'Create Account',signUpSub:'Join us and start ordering',
+confirmTitle:'Confirm Your Data',confirmSub:'Please review your information',confirmSubmit:'Confirm & Create Account',confirmBack:'Go Back',
+valRequired:'This field is required',valEmail:'Enter a valid e-mail',valUsernameLen:'Username must be 5-15 characters',
+valPasswordLen:'Password must be 8-20 characters',valPasswordMatch:'Passwords do not match',
+valEmailTaken:'This e-mail is already registered',valUsernameTaken:'This username is already taken',
+navOrderFood:'Order Food',navMyOrders:'My Orders',navMenuManage:'Menu Management',navWeeklyOrders:'Weekly Orders',navSettings:'Settings',
+orderFoodTitle:'Order Food',selectDate:'Select Date',chooseCategory:'All Categories',
+catMain:'Main Course',catSoup:'Soup',catSalad:'Salad',catDessert:'Dessert',catDrink:'Drink',
+order:'Order',noMenuItems:'No menu items available',noMenuItemsHint:'Admin needs to add items first',
+orderConfirm:'Order this item for',orderSuccess:'Order placed successfully!',alreadyOrdered:'Already ordered this item for this date',
+selectDateFirst:'Please select a date first',
+myOrdersTitle:'My Orders',noOrders:'No orders yet',cancel:'Cancel',cancelOrder:'Cancel Order',
+cancelConfirm:'Cancel this order?',cancelSuccess:'Order cancelled',cancelNotAllowed:'Cannot cancel',
+cancelNotAllowedMsg:'You can only cancel at least 2 days before the order date. Ask admin for help.',
+menuManageTitle:'Menu Management',addItem:'Add Item',editItem:'Edit',deleteItem:'Delete',
+itemName:'Item Name',itemDesc:'Description',itemPrice:'Price',itemCategory:'Category',save:'Save',close:'Close',
+noMenuAdmin:'No items yet. Add your first item!',itemAdded:'Item added',itemUpdated:'Item updated',itemDeleted:'Item deleted',
+deleteConfirm:'Delete this item?',
+weeklyOrdersTitle:'Weekly Orders',prevWeek:'Previous',nextWeek:'Next',noOrdersDay:'No orders',
+orderUser:'User',orderItem:'Item',orderPrice:'Price',orderStatus:'Status',statusActive:'Active',statusCancelled:'Cancelled',
+cancelByAdmin:'Cancel',cancelSuccessAdmin:'Order cancelled',totalForDay:'Total',
+settingsTitle:'Settings',language:'Language',theme:'Theme',lightTheme:'Light',darkTheme:'Dark',
+english:'English',ukrainian:'Українська',czech:'Čeština',settingsSaved:'Settings saved',
+monday:'Monday',tuesday:'Tuesday',wednesday:'Wednesday',thursday:'Thursday',friday:'Friday',saturday:'Saturday',sunday:'Sunday',
+welcome:'Welcome',currency:'$',admin:'Admin',user:'User',yes:'Yes',no:'No',of:'of'
+},
+uk:{
+appName:'Замовлення Їжі',appTagline:'Просте та розумне замовлення їжі',signIn:'Увійти',signUp:'Зареєструватися',signOut:'Вийти',
+fullName:'Повне ім\'я',email:'Електронна пошта',username:"Ім'я користувача",password:'Пароль',confirmPassword:'Підтвердити пароль',
+registerAsAdmin:'Зареєструватися як адміністратор',noAccount:'Немає акаунту?',hasAccount:'Вже маєте акаунт?',
+signInTitle:'З поверненням',signInSub:'Увійдіть, щоб продовжити',signUpTitle:'Створити акаунт',signUpSub:'Приєднуйтесь та почніть замовляти',
+confirmTitle:'Підтвердьте дані',confirmSub:'Перевірте вашу інформацію',confirmSubmit:'Підтвердити та створити',confirmBack:'Назад',
+valRequired:'Це поле обов\'язкове',valEmail:'Введіть дійсну пошту',valUsernameLen:"Ім'я користувача: 5-15 символів",
+valPasswordLen:'Пароль: 8-20 символів',valPasswordMatch:'Паролі не збігаються',
+valEmailTaken:'Ця пошта вже зареєстрована',valUsernameTaken:'Це ім\'я вже зайнято',
+navOrderFood:'Замовити їжу',navMyOrders:'Мої замовлення',navMenuManage:'Управління меню',navWeeklyOrders:'Замовлення тижня',navSettings:'Налаштування',
+orderFoodTitle:'Замовити їжу',selectDate:'Оберіть дату',chooseCategory:'Усі категорії',
+catMain:'Основна страва',catSoup:'Суп',catSalad:'Салат',catDessert:'Десерт',catDrink:'Напій',
+order:'Замовити',noMenuItems:'Меню порожнє',noMenuItemsHint:'Адміністратор повинен додати страви',
+orderConfirm:'Замовити на',orderSuccess:'Замовлення оформлено!',alreadyOrdered:'Ви вже замовили це на цю дату',
+selectDateFirst:'Спочатку оберіть дату',
+myOrdersTitle:'Мої замовлення',noOrders:'Замовлень немає',cancel:'Скасувати',cancelOrder:'Скасувати замовлення',
+cancelConfirm:'Скасувати це замовлення?',cancelSuccess:'Замовлення скасовано',cancelNotAllowed:'Не можна скасувати',
+cancelNotAllowedMsg:'Можна скасувати щонайменше за 2 дні. Зверніться до адміністратора.',
+menuManageTitle:'Управління меню',addItem:'Додати страву',editItem:'Редагувати',deleteItem:'Видалити',
+itemName:'Назва',itemDesc:'Опис',itemPrice:'Ціна',itemCategory:'Категорія',save:'Зберегти',close:'Закрити',
+noMenuAdmin:'Немає страв. Додайте першу!',itemAdded:'Страву додано',itemUpdated:'Страву оновлено',itemDeleted:'Страву видалено',
+deleteConfirm:'Видалити цю страву?',
+weeklyOrdersTitle:'Замовлення тижня',prevWeek:'Назад',nextWeek:'Вперед',noOrdersDay:'Немає замовлень',
+orderUser:'Користувач',orderItem:'Страва',orderPrice:'Ціна',orderStatus:'Статус',statusActive:'Активне',statusCancelled:'Скасовано',
+cancelByAdmin:'Скасувати',cancelSuccessAdmin:'Скасовано адміном',totalForDay:'Загалом',
+settingsTitle:'Налаштування',language:'Мова',theme:'Тема',lightTheme:'Світла',darkTheme:'Темна',
+english:'English',ukrainian:'Українська',czech:'Čeština',settingsSaved:'Налаштування збережено',
+monday:'Понеділок',tuesday:'Вівторок',wednesday:'Середа',thursday:'Четвер',friday:'П\'ятниця',saturday:'Субота',sunday:'Неділя',
+welcome:'Ласкаво просимо',currency:'₴',admin:'Адмін',user:'Користувач',yes:'Так',no:'Ні',of:'з'
+},
+cs:{
+appName:'Objednávka Jídla',appTagline:'Jednoduché objednávání jídla',signIn:'Přihlásit se',signUp:'Zaregistrovat se',signOut:'Odhlásit se',
+fullName:'Celé jméno',email:'E-mail',username:'Uživatelské jméno',password:'Heslo',confirmPassword:'Potvrdit heslo',
+registerAsAdmin:'Registrovat jako administrátor',noAccount:'Nemáte účet?',hasAccount:'Již máte účet?',
+signInTitle:'Vítejte zpět',signInSub:'Přihlaste se',signUpTitle:'Vytvořit účet',signUpSub:'Přidejte se a začněte',
+confirmTitle:'Potvrďte údaje',confirmSub:'Zkontrolujte informace',confirmSubmit:'Potvrdit a vytvořit',confirmBack:'Zpět',
+valRequired:'Toto pole je povinné',valEmail:'Zadejte platný e-mail',valUsernameLen:'Jméno: 5-15 znaků',
+valPasswordLen:'Heslo: 8-20 znaků',valPasswordMatch:'Hesla se neshodují',
+valEmailTaken:'Tento e-mail je již registrován',valUsernameTaken:'Toto jméno je obsazeno',
+navOrderFood:'Objednat jídlo',navMyOrders:'Moje objednávky',navMenuManage:'Správa menu',navWeeklyOrders:'Týdenní objednávky',navSettings:'Nastavení',
+orderFoodTitle:'Objednat jídlo',selectDate:'Vyberte datum',chooseCategory:'Všechny kategorie',
+catMain:'Hlavní chod',catSoup:'Polévka',catSalad:'Salát',catDessert:'Dezert',catDrink:'Nápoj',
+order:'Objednat',noMenuItems:'Menu je prázdné',noMenuItemsHint:'Admin musí přidat položky',
+orderConfirm:'Objednat na',orderSuccess:'Objednávka vytvořena!',alreadyOrdered:'Již objednáno na tento den',
+selectDateFirst:'Nejprve vyberte datum',
+myOrdersTitle:'Moje objednávky',noOrders:'Žádné objednávky',cancel:'Zrušit',cancelOrder:'Zrušit objednávku',
+cancelConfirm:'Zrušit tuto objednávku?',cancelSuccess:'Objednávka zrušena',cancelNotAllowed:'Nelze zrušit',
+cancelNotAllowedMsg:'Lze zrušit nejpozději 2 dny předem. Kontaktujte admina.',
+menuManageTitle:'Správa menu',addItem:'Přidat položku',editItem:'Upravit',deleteItem:'Smazat',
+itemName:'Název',itemDesc:'Popis',itemPrice:'Cena',itemCategory:'Kategorie',save:'Uložit',close:'Zavřít',
+noMenuAdmin:'Žádné položky. Přidejte první!',itemAdded:'Přidáno',itemUpdated:'Aktualizováno',itemDeleted:'Smazáno',
+deleteConfirm:'Smazat tuto položku?',
+weeklyOrdersTitle:'Týdenní objednávky',prevWeek:'Zpět',nextWeek:'Vpřed',noOrdersDay:'Žádné objednávky',
+orderUser:'Uživatel',orderItem:'Položka',orderPrice:'Cena',orderStatus:'Stav',statusActive:'Aktivní',statusCancelled:'Zrušeno',
+cancelByAdmin:'Zrušit',cancelSuccessAdmin:'Zrušeno adminem',totalForDay:'Celkem',
+settingsTitle:'Nastavení',language:'Jazyk',theme:'Téma',lightTheme:'Světlé',darkTheme:'Tmavé',
+english:'English',ukrainian:'Українська',czech:'Čeština',settingsSaved:'Nastavení uloženo',
+monday:'Pondělí',tuesday:'Úterý',wednesday:'Středa',thursday:'Čtvrtek',friday:'Pátek',saturday:'Sobota',sunday:'Neděle',
+welcome:'Vítejte',currency:'Kč',admin:'Admin',user:'Uživatel',yes:'Ano',no:'Ne',of:'z'
+}
+};
+
+/* ========== STATE ========== */
+const S={user:null,page:'login',regData:null,orderDate:'',orderCat:'all',weekOffset:0,sidebarOpen:false};
+
+/* ========== HELPERS ========== */
+const $=id=>document.getElementById(id);
+function t(k){return(T[S.lang||'en']||T.en)[k]||k}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function hashPw(p){let h=0;for(let i=0;i<p.length;i++){h=((h<<5)-h)+p.charCodeAt(i);h|=0}return'h'+Math.abs(h).toString(36)}
+function fmtDate(d){const dd=new Date(d);return String(dd.getDate()).padStart(2,'0')+'.'+String(dd.getMonth()+1).padStart(2,'0')+'.'+dd.getFullYear()}
+function parseD(s){if(!s)return null;const p=s.split('.');if(p.length!==3)return null;const d=new Date(+p[2],+p[1]-1,+p[0]);return isNaN(d)?null:d}
+function toISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fromISO(s){const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function daysDiff(a,b){const ms=a.getTime()-b.getTime();return Math.floor(ms/86400000)}
+function getMonday(d){const dd=new Date(d);const day=dd.getDay();const diff=dd.getDate()-day+(day===0?-6:1);dd.setDate(diff);dd.setHours(0,0,0,0);return dd}
+function todayISO(){return toISO(new Date())}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+const DAYS=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+const CATS=['main','soup','salad','dessert','drink'];
+const CAT_KEYS={main:'catMain',soup:'catSoup',salad:'catSalad',dessert:'catDessert',drink:'catDrink'};
+
+/* ========== DATABASE (localStorage) ========== */
+const DB={
+  _g(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},
+  _s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  getUsers(){return this._g('fo_users')},
+  saveUsers(u){this._s('fo_users',u)},
+  getMenu(){return this._g('fo_menu')},
+  saveMenu(m){this._s('fo_menu',m)},
+  getOrders(){return this._g('fo_orders')},
+  saveOrders(o){this._s('fo_orders',o)},
+  addUser(u){const users=this.getUsers();users.push(u);this.saveUsers(users);return u},
+  findByEmail(e){return this.getUsers().find(u=>u.email===e)},
+  findByUsername(u){return this.getUsers().find(x=>x.username===u)},
+  addMenuItem(item){const m=this.getMenu();m.push(item);this.saveMenu(m);return item},
+  updateMenuItem(id,data){const m=this.getMenu();const i=m.findIndex(x=>x.id===id);if(i>=0){Object.assign(m[i],data);this.saveMenu(m)}},
+  deleteMenuItem(id){this.saveMenu(this.getMenu().filter(x=>x.id!==id))},
+  addOrder(o){const orders=this.getOrders();orders.push(o);this.saveOrders(orders);return o},
+  cancelOrder(id,by){const orders=this.getOrders();const i=orders.findIndex(x=>x.id===id);if(i>=0){orders[i].status='cancelled';orders[i].cancelledAt=new Date().toISOString();orders[i].cancelledBy=by;this.saveOrders(orders)}},
+  getUserOrders(uid){return this.getOrders().filter(o=>o.userId===uid).sort((a,b)=>b.date.localeCompare(a.date))},
+  getOrdersByDate(dateStr){return this.getOrders().filter(o=>o.date===dateStr)},
+  getOrdersByWeek(mondayISO){const mon=fromISO(mondayISO);const dates=[];for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);dates.push(toISO(d))}return dates.map(d=>({date:d,orders:this.getOrdersByDate(d)}))},
+  findOrder(userId,menuItemId,date){return this.getOrders().find(o=>o.userId===userId&&o.menuItemId===menuItemId&&o.date===date&&o.status==='active')}
+};
+
+/* ========== TOAST ========== */
+function toast(msg,type='info'){
+  const c=$('toast-container');const el=document.createElement('div');
+  el.className='toast toast-'+type;
+  const icons={success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
+  el.innerHTML=`<i class="fa-solid ${icons[type]||icons.info}"></i><span>${esc(msg)}</span>`;
+  c.appendChild(el);setTimeout(()=>{el.classList.add('toast-exit');setTimeout(()=>el.remove(),300)},3000);
+}
+
+/* ========== MODAL ========== */
+function showModal(html){
+  const r=$('modal-root');
+  r.innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box">${html}</div></div>`;
+}
+function closeModal(){$('modal-root').innerHTML=''}
+
+/* ========== THEME & LANG ========== */
+function loadPrefs(){
+  S.lang=localStorage.getItem('fo_lang')||'en';
+  const th=localStorage.getItem('fo_theme')||'light';
+  document.documentElement.setAttribute('data-theme',th);S.theme=th;
+}
+function setTheme(th){S.theme=th;document.documentElement.setAttribute('data-theme',th);localStorage.setItem('fo_theme',th);render()}
+function setLang(l){S.lang=l;localStorage.setItem('fo_lang',l);render()}
+
+/* ========== AUTH ========== */
+function loadSession(){
+  const sid=localStorage.getItem('fo_session');
+  if(sid){const u=DB.getUsers().find(x=>x.id===sid);if(u){S.user=u;S.page=u.role==='admin'?'weekly-orders':'order-food'}}
+}
+function doSignIn(e){
+  e.preventDefault();const fd=new FormData(e.target);const email=fd.get('email').trim();const pw=fd.get('password');
+  const u=DB.findByEmail(email);if(!u||u.password!==hashPw(pw)){toast(t('valEmail'),'error');return}
+  S.user=u;localStorage.setItem('fo_session',u.id);S.page=u.role==='admin'?'weekly-orders':'order-food';render();
+}
+function doSignUp(e){
+  e.preventDefault();const fd=new FormData(e.target);
+  const fullName=fd.get('fullName').trim(),email=fd.get('email').trim(),username=fd.get('username').trim(),
+        pw=fd.get('password'),cpw=fd.get('confirmPassword'),isAdmin=!!fd.get('admin');
+  /* Validation */
+  let ok=true;clearErrors(e.target);
+  if(!fullName){showErr(e.target,'fullName',t('valRequired'));ok=false}
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr(e.target,'email',t('valEmail'));ok=false}
+  else if(DB.findByEmail(email)){showErr(e.target,'email',t('valEmailTaken'));ok=false}
+  if(!username||username.length<5||username.length>15){showErr(e.target,'username',t('valUsernameLen'));ok=false}
+  else if(DB.findByUsername(username)){showErr(e.target,'username',t('valUsernameTaken'));ok=false}
+  if(!pw||pw.length<8||pw.length>20){showErr(e.target,'password',t('valPasswordLen'));ok=false}
+  if(pw!==cpw){showErr(e.target,'confirmPassword',t('valPasswordMatch'));ok=false}
+  if(!ok)return;
+  S.regData={fullName,email,username,password:pw,role:isAdmin?'admin':'user'};S.page='confirm';render();
+}
+function showErr(form,name,msg){
+  const inp=form.querySelector(`[name="${name}"]`);if(inp)inp.classList.add('input-error');
+  const err=form.querySelector(`#err-${name}`);if(err)err.textContent=msg;
+}
+function clearErrors(form){form.querySelectorAll('.input-error').forEach(i=>i.classList.remove('input-error'));form.querySelectorAll('.error-text').forEach(e=>e.textContent='')}
+function doConfirmRegister(){
+  const d=S.regData;if(!d)return;
+  const user={id:uid(),fullName:d.fullName,email:d.email,username:d.username,password:hashPw(d.password),role:d.role,createdAt:new Date().toISOString()};
+  DB.addUser(user);S.regData=null;S.user=user;localStorage.setItem('fo_session',user.id);
+  S.page=user.role==='admin'?'weekly-orders':'order-food';toast(t('signUp'),'success');render();
+}
+function doSignOut(){S.user=null;localStorage.removeItem('fo_session');S.page='login';render()}
+
+/* ========== CAN USER CANCEL ========== */
+function canUserCancel(dateStr){
+  const orderDate=fromISO(dateStr);const today=new Date();today.setHours(0,0,0,0);
+  return daysDiff(orderDate,today)>=2;
+}
+
+/* ========== RENDER ENGINE ========== */
+function render(){
+  const app=$('app');
+  if(!S.user){app.innerHTML=renderAuth();bindAuth();return}
+  app.innerHTML=renderLayout();bindLayout();
+}
+
+/* ========== AUTH PAGES ========== */
+function renderAuth(){
+  if(S.page==='confirm')return renderConfirm();
+  const isLogin=S.page==='login';
+  const decoIcons=['fa-utensils','fa-pizza-slice','fa-burger','fa-mug-hot','fa-ice-cream','fa-bowl-food'];
+  let decoHtml='';decoIcons.forEach((ic,i)=>{
+    const top=10+Math.random()*70,left=5+Math.random()*80,rot=-30+Math.random()*60,sz=2+Math.random()*3;
+    decoHtml+=`<i class="fa-solid ${ic} absolute text-white/10" style="top:${top}%;left:${left}%;font-size:${sz}rem;transform:rotate(${rot}deg)"></i>`;
+  });
+  return `
+  <div class="min-h-screen flex">
+    <div class="hidden lg:flex lg:w-[45%] relative overflow-hidden items-center justify-center p-12"
+         style="background:linear-gradient(135deg,#C45D2C 0%,#E8972A 50%,#D4762A 100%)">
+      ${decoHtml}
+      <div class="relative z-10 text-white">
+        <div class="flex items-center gap-3 mb-6"><div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center"><i class="fa-solid fa-bowl-food text-2xl"></i></div><span class="font-display text-3xl font-bold">${t('appName')}</span></div>
+        <p class="text-xl opacity-90 max-w-sm leading-relaxed">${t('appTagline')}</p>
+      </div>
+    </div>
+    <div class="flex-1 flex items-center justify-center p-5 sm:p-8 bg-app overflow-y-auto">
+      <div class="w-full max-w-md fade-up">
+        <div class="lg:hidden flex items-center gap-3 mb-8"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--primary)"><i class="fa-solid fa-bowl-food text-white text-lg"></i></div><span class="font-display text-xl font-bold">${t('appName')}</span></div>
+        <h1 class="font-display text-3xl font-bold mb-2">${isLogin?t('signInTitle'):t('signUpTitle')}</h1>
+        <p class="text-muted mb-8">${isLogin?t('signInSub'):t('signUpSub')}</p>
+        ${isLogin?renderLoginForm():renderRegisterForm()}
+        <div class="divider"></div>
+        <p class="text-center text-sm text-muted">
+          ${isLogin?t('noAccount'):t('hasAccount')}
+          <a href="#" onclick="event.preventDefault();S.page='${isLogin?'register':'login'}';render()" class="text-primary font-semibold hover:underline ml-1">${isLogin?t('signUp'):t('signIn')}</a>
+        </p>
+      </div>
+    </div>
+  </div>`;
+}
+function renderLoginForm(){
+  return `<form id="auth-form" onsubmit="doSignIn(event)" novalidate>
+    <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('email')}</label><input name="email" type="email" class="input" placeholder="name@example.com" required><div id="err-email" class="error-text"></div></div>
+    <div class="mb-6"><label class="block text-sm font-medium mb-1.5">${t('password')}</label><input name="password" type="password" class="input" placeholder="********" required><div id="err-password" class="error-text"></div></div>
+    <button type="submit" class="btn btn-primary w-full text-base py-3">${t('signIn')}</button>
+  </form>`;
+}
+function renderRegisterForm(){
+  return `<form id="auth-form" onsubmit="doSignUp(event)" novalidate>
+    <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('fullName')}</label><input name="fullName" type="text" class="input" placeholder="John Doe" required><div id="err-fullName" class="error-text"></div></div>
+    <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('email')}</label><input name="email" type="email" class="input" placeholder="name@example.com" required><div id="err-email" class="error-text"></div></div>
+    <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('username')}</label><input name="username" type="text" class="input" placeholder="johndoe" minlength="5" maxlength="15" required><div id="err-username" class="error-text"></div></div>
+    <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('password')}</label><input name="password" type="password" class="input" placeholder="********" required><div id="err-password" class="error-text"></div></div>
+    <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('confirmPassword')}</label><input name="confirmPassword" type="password" class="input" placeholder="********" required><div id="err-confirmPassword" class="error-text"></div></div>
+    <label class="flex items-center gap-3 mb-6 cursor-pointer select-none">
+      <input name="admin" type="checkbox" class="w-4 h-4 accent-[var(--primary)] rounded">
+      <span class="text-sm">${t('registerAsAdmin')}</span>
+    </label>
+    <button type="submit" class="btn btn-primary w-full text-base py-3">${t('signUp')}</button>
+  </form>`;
+}
+function renderConfirm(){
+  const d=S.regData;if(!d)return '';
+  return `
+  <div class="min-h-screen flex items-center justify-center p-5 bg-app">
+    <div class="w-full max-w-md fade-up">
+      <div class="card p-8">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background:var(--accent-l)"><i class="fa-solid fa-clipboard-check text-2xl text-accent"></i></div>
+        <h1 class="font-display text-2xl font-bold mb-1">${t('confirmTitle')}</h1>
+        <p class="text-muted text-sm mb-6">${t('confirmSub')}</p>
+        <div class="space-y-3 mb-8">
+          <div class="flex justify-between py-2 border-b border-app"><span class="text-muted text-sm">${t('fullName')}</span><span class="font-medium text-sm">${esc(d.fullName)}</span></div>
+          <div class="flex justify-between py-2 border-b border-app"><span class="text-muted text-sm">${t('email')}</span><span class="font-medium text-sm">${esc(d.email)}</span></div>
+          <div class="flex justify-between py-2 border-b border-app"><span class="text-muted text-sm">${t('username')}</span><span class="font-medium text-sm">${esc(d.username)}</span></div>
+          <div class="flex justify-between py-2 border-b border-app"><span class="text-muted text-sm">${t('password')}</span><span class="font-medium text-sm">${'•'.repeat(d.password.length)}</span></div>
+          <div class="flex justify-between py-2"><span class="text-muted text-sm">Role</span><span class="badge ${d.role==='admin'?'badge-primary':'badge-accent'}">${d.role==='admin'?t('admin'):t('user')}</span></div>
+        </div>
+        <div class="flex gap-3">
+          <button class="btn btn-ghost flex-1" onclick="S.page='register';render()">${t('confirmBack')}</button>
+          <button class="btn btn-accent flex-1" onclick="doConfirmRegister()">${t('confirmSubmit')}</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function bindAuth(){}
+
+/* ========== MAIN LAYOUT ========== */
+function renderLayout(){
+  const isAdmin=S.user.role==='admin';
+  const navItems=isAdmin?[
+    {id:'menu-manage',icon:'fa-utensils',label:t('navMenuManage')},
+    {id:'weekly-orders',icon:'fa-calendar-week',label:t('navWeeklyOrders')},
+    {id:'settings',icon:'fa-gear',label:t('navSettings')}
+  ]:[
+    {id:'order-food',icon:'fa-bowl-food',label:t('navOrderFood')},
+    {id:'my-orders',icon:'fa-receipt',label:t('navMyOrders')},
+    {id:'settings',icon:'fa-gear',label:t('navSettings')}
+  ];
+  const sidebarLinks=navItems.map(n=>`<a class="sidebar-link ${S.page===n.id?'active':''}" data-nav="${n.id}"><i class="fa-solid ${n.icon}"></i><span>${n.label}</span></a>`).join('');
+  let content='';
+  switch(S.page){
+    case 'order-food':content=renderOrderFood();break;
+    case 'my-orders':content=renderMyOrders();break;
+    case 'menu-manage':content=renderMenuManage();break;
+    case 'weekly-orders':content=renderWeeklyOrders();break;
+    case 'settings':content=renderSettings();break;
+    default:content=isAdmin?renderWeeklyOrders():renderOrderFood();
+  }
+  const pageTitle={order_food:t('navOrderFood'),my_orders:t('navMyOrders'),menu_manage:t('navMenuManage'),weekly_orders:t('navWeeklyOrders'),settings:t('navSettings')}[S.page.replace(/-/g,'_')]||'';
+  return `
+  <div class="flex h-screen overflow-hidden">
+    <!-- Desktop sidebar -->
+    <aside class="w-64 bg-sidebar border-r border-app flex-shrink-0 hidden md:flex flex-col">
+      <div class="p-5 flex items-center gap-3"><div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:var(--primary)"><i class="fa-solid fa-bowl-food text-white text-sm"></i></div><span class="font-display text-lg font-bold">${t('appName')}</span></div>
+      <nav class="flex-1 px-3 mt-2 space-y-1">${sidebarLinks}</nav>
+      <div class="p-4 border-t border-app">
+        <div class="flex items-center gap-3 mb-3"><div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold" style="background:var(--accent)">${esc(S.user.fullName.charAt(0).toUpperCase())}</div><div class="min-w-0"><p class="text-sm font-semibold truncate">${esc(S.user.fullName)}</p><p class="text-xs text-muted">${S.user.role==='admin'?t('admin'):t('user')}</p></div></div>
+        <button class="btn btn-ghost btn-sm w-full text-danger" onclick="doSignOut()"><i class="fa-solid fa-arrow-right-from-bracket"></i>${t('signOut')}</button>
+      </div>
+    </aside>
+    <!-- Mobile sidebar overlay -->
+    ${S.sidebarOpen?`<div class="sidebar-mobile md:hidden" id="mobile-sidebar">
+      <div class="sidebar-backdrop" onclick="S.sidebarOpen=false;render()"></div>
+      <div class="sidebar-inner">
+        <div class="flex items-center justify-between mb-6"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:var(--primary)"><i class="fa-solid fa-bowl-food text-white text-sm"></i></div><span class="font-display text-lg font-bold">${t('appName')}</span></div><button onclick="S.sidebarOpen=false;render()" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-hover"><i class="fa-solid fa-xmark"></i></button></div>
+        <nav class="space-y-1">${sidebarLinks}</nav>
+        <div class="mt-auto pt-4 border-t border-app">
+          <div class="flex items-center gap-3 mb-3"><div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold" style="background:var(--accent)">${esc(S.user.fullName.charAt(0).toUpperCase())}</div><div class="min-w-0"><p class="text-sm font-semibold truncate">${esc(S.user.fullName)}</p><p class="text-xs text-muted">${S.user.role==='admin'?t('admin'):t('user')}</p></div></div>
+          <button class="btn btn-ghost btn-sm w-full text-danger" onclick="doSignOut()"><i class="fa-solid fa-arrow-right-from-bracket"></i>${t('signOut')}</button>
+        </div>
+      </div>
+    </div>`:''}
+    <!-- Main -->
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+      <header class="h-14 bg-surface border-b border-app flex items-center px-4 md:px-6 flex-shrink-0 gap-3">
+        <button class="md:hidden w-9 h-9 rounded-lg flex items-center justify-center hover:bg-hover" onclick="S.sidebarOpen=true;render()"><i class="fa-solid fa-bars"></i></button>
+        <h2 class="font-display text-lg font-semibold truncate">${pageTitle}</h2>
+      </header>
+      <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-app">${content}</main>
+    </div>
+  </div>`;
+}
+function bindLayout(){
+  document.querySelectorAll('[data-nav]').forEach(el=>{el.addEventListener('click',()=>{S.sidebarOpen=false;S.page=el.dataset.nav;S.orderDate='';S.orderCat='all';S.weekOffset=0;render()})});
+  /* Bind page-specific */
+  if(S.page==='order-food')bindOrderFood();
+  if(S.page==='my-orders')bindMyOrders();
+  if(S.page==='menu-manage')bindMenuManage();
+  if(S.page==='weekly-orders')bindWeeklyOrders();
+  if(S.page==='settings')bindSettings();
+}
+
+/* ========== ORDER FOOD PAGE ========== */
+function renderOrderFood(){
+  const menu=DB.getMenu().filter(i=>i.available!==false);
+  const minDate=todayISO();
+  const dateVal=S.orderDate||'';
+  const filtered=S.orderCat==='all'?menu:menu.filter(i=>i.category===S.orderCat);
+  const catTabs=[{id:'all',label:t('chooseCategory')},...CATS.map(c=>({id:c,label:t(CAT_KEYS[c])}))];
+  let cardsHtml='';
+  if(filtered.length===0){
+    cardsHtml=`<div class="text-center py-16"><i class="fa-solid fa-utensils text-4xl text-muted mb-4 block" style="opacity:.3"></i><p class="text-muted">${t('noMenuItems')}</p><p class="text-muted text-sm mt-1">${t('noMenuItemsHint')}</p></div>`;
+  }else{
+    cardsHtml=`<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">${filtered.map(item=>`
+      <div class="card p-5 flex flex-col">
+        <div class="flex items-start justify-between mb-3"><span class="badge badge-primary">${t(CAT_KEYS[item.category]||'catMain')}</span><span class="font-display text-xl font-bold text-primary">${t('currency')}${Number(item.price).toFixed(2)}</span></div>
+        <h3 class="font-display text-lg font-semibold mb-1">${esc(item.name)}</h3>
+        <p class="text-muted text-sm flex-1 mb-4">${esc(item.description||'')}</p>
+        <button class="btn btn-primary btn-sm w-full" onclick="handleOrderItem('${item.id}')">${t('order')}</button>
+      </div>`).join('')}</div>`;
+  }
+  return `<div class="fade-up max-w-6xl mx-auto">
+    <div class="flex flex-col sm:flex-row gap-4 mb-6">
+      <div class="flex-1"><label class="block text-sm font-medium mb-1.5">${t('selectDate')}</label><input type="date" id="order-date-input" class="input" min="${minDate}" value="${dateVal}"></div>
+    </div>
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2" id="cat-tabs">${catTabs.map(c=>`<button class="cat-tab ${S.orderCat===c.id?'active':''}" data-cat="${c.id}">${c.label}</button>`).join('')}</div>
+    ${cardsHtml}
+  </div>`;
+}
+function bindOrderFood(){
+  const dateInput=$('order-date-input');
+  if(dateInput)dateInput.addEventListener('change',e=>{S.orderDate=e.target.value;render()});
+  document.querySelectorAll('[data-cat]').forEach(el=>{el.addEventListener('click',()=>{S.orderCat=el.dataset.cat;render()})});
+}
+window.handleOrderItem=function(menuItemId){
+  if(!S.orderDate){toast(t('selectDateFirst'),'error');return}
+  const existing=DB.findOrder(S.user.id,menuItemId,S.orderDate);
+  if(existing){toast(t('alreadyOrdered'),'error');return}
+  const item=DB.getMenu().find(i=>i.id===menuItemId);if(!item)return;
+  showModal(`
+    <div class="text-center">
+      <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style="background:var(--primary-l)"><i class="fa-solid fa-utensils text-2xl text-primary"></i></div>
+      <h3 class="font-display text-xl font-bold mb-2">${t('orderConfirm')}</h3>
+      <p class="text-muted mb-1">${esc(item.name)}</p>
+      <p class="font-display text-2xl font-bold text-primary mb-1">${fmtDate(S.orderDate)}</p>
+      <p class="text-muted text-sm mb-6">${t('currency')}${Number(item.price).toFixed(2)}</p>
+      <div class="flex gap-3">
+        <button class="btn btn-ghost flex-1" onclick="closeModal()">${t('no')}</button>
+        <button class="btn btn-primary flex-1" onclick="confirmOrder('${menuItemId}')">${t('yes')}</button>
+      </div>
+    </div>`);
+};
+window.confirmOrder=function(menuItemId){
+  const item=DB.getMenu().find(i=>i.id===menuItemId);if(!item)return;
+  DB.addOrder({id:uid(),userId:S.user.id,menuItemId,menuItemName:item.name,menuItemPrice:item.price,date:S.orderDate,status:'active',orderedAt:new Date().toISOString(),cancelledAt:null,cancelledBy:null});
+  closeModal();toast(t('orderSuccess'),'success');render();
+};
+
+/* ========== MY ORDERS PAGE ========== */
+function renderMyOrders(){
+  const orders=DB.getUserOrders(S.user.id);
+  if(orders.length===0)return `<div class="fade-up text-center py-20"><i class="fa-solid fa-receipt text-5xl text-muted mb-4 block" style="opacity:.2"></i><p class="text-muted text-lg">${t('noOrders')}</p></div>`;
+  const html=orders.map(o=>{
+    const cancelled=o.status==='cancelled';
+    const canCancel=!cancelled&&canUserCancel(o.date);
+    return `<div class="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 mb-3 ${cancelled?'opacity-60':''}">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-1"><span class="font-display font-semibold">${esc(o.menuItemName)}</span><span class="badge ${cancelled?'badge-danger':'badge-success'}">${cancelled?t('statusCancelled'):t('statusActive')}</span></div>
+        <div class="flex items-center gap-4 text-sm text-muted"><span><i class="fa-regular fa-calendar mr-1"></i>${fmtDate(o.date)}</span><span class="font-semibold text-app">${t('currency')}${Number(o.menuItemPrice).toFixed(2)}</span></div>
+      </div>
+      ${!cancelled?`<div>${canCancel?`<button class="btn btn-ghost btn-sm text-danger" onclick="handleCancelOrder('${o.id}')"><i class="fa-solid fa-xmark"></i>${t('cancel')}</button>`:`<span class="text-xs text-muted" title="${t('cancelNotAllowedMsg')}"><i class="fa-solid fa-lock mr-1"></i>${t('cancelNotAllowed')}</span>`}</div>`:''}
+    </div>`}).join('');
+  return `<div class="fade-up max-w-3xl mx-auto">${html}</div>`;
+}
+function bindMyOrders(){}
+window.handleCancelOrder=function(orderId){
+  showModal(`
+    <div class="text-center">
+      <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style="background:var(--danger-l)"><i class="fa-solid fa-triangle-exclamation text-2xl text-danger"></i></div>
+      <h3 class="font-display text-xl font-bold mb-2">${t('cancelOrder')}</h3>
+      <p class="text-muted mb-6">${t('cancelConfirm')}</p>
+      <div class="flex gap-3">
+        <button class="btn btn-ghost flex-1" onclick="closeModal()">${t('no')}</button>
+        <button class="btn btn-danger flex-1" onclick="confirmCancelOrder('${orderId}','user')">${t('yes')}</button>
+      </div>
+    </div>`);
+};
+window.confirmCancelOrder=function(orderId,who){
+  DB.cancelOrder(orderId,S.user.id);closeModal();toast(t('cancelSuccess'),'success');render();
+};
+
+/* ========== MENU MANAGEMENT (ADMIN) ========== */
+function renderMenuManage(){
+  const items=DB.getMenu();
+  let html='';
+  if(items.length===0){html=`<div class="text-center py-16"><i class="fa-solid fa-utensils text-4xl text-muted mb-4 block" style="opacity:.3"></i><p class="text-muted">${t('noMenuAdmin')}</p></div>`}
+  else{html=`<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">${items.map(item=>`
+    <div class="card p-5">
+      <div class="flex items-start justify-between mb-3"><span class="badge badge-primary">${t(CAT_KEYS[item.category]||'catMain')}</span><span class="font-display text-xl font-bold text-primary">${t('currency')}${Number(item.price).toFixed(2)}</span></div>
+      <h3 class="font-display text-lg font-semibold mb-1">${esc(item.name)}</h3>
+      <p class="text-muted text-sm mb-4">${esc(item.description||'')}</p>
+      <div class="flex gap-2">
+        <button class="btn btn-ghost btn-sm flex-1" onclick="openEditItem('${item.id}')"><i class="fa-solid fa-pen"></i>${t('editItem')}</button>
+        <button class="btn btn-ghost btn-sm text-danger" onclick="handleDeleteItem('${item.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`).join('')}</div>`}
+  return `<div class="fade-up max-w-6xl mx-auto">
+    <div class="flex justify-end mb-6"><button class="btn btn-primary" onclick="openAddItem()"><i class="fa-solid fa-plus"></i>${t('addItem')}</button></div>
+    ${html}
+  </div>`;
+}
+function bindMenuManage(){}
+window.openAddItem=function(){
+  showModal(`
+    <h3 class="font-display text-xl font-bold mb-5">${t('addItem')}</h3>
+    <form id="item-form" onsubmit="saveItem(event)">
+      <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('itemName')}</label><input name="name" class="input" required><div id="err-name" class="error-text"></div></div>
+      <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('itemDesc')}</label><textarea name="desc" class="input" rows="2"></textarea></div>
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div><label class="block text-sm font-medium mb-1.5">${t('itemPrice')}</label><input name="price" type="number" step="0.01" min="0" class="input" required></div>
+        <div><label class="block text-sm font-medium mb-1.5">${t('itemCategory')}</label><select name="category" class="input">${CATS.map(c=>`<option value="${c}">${t(CAT_KEYS[c])}</option>`).join('')}</select></div>
+      </div>
+      <div class="flex gap-3"><button type="button" class="btn btn-ghost flex-1" onclick="closeModal()">${t('close')}</button><button type="submit" class="btn btn-primary flex-1">${t('save')}</button></div>
+    </form>`);
+};
+window.openEditItem=function(id){
+  const item=DB.getMenu().find(i=>i.id===id);if(!item)return;
+  showModal(`
+    <h3 class="font-display text-xl font-bold mb-5">${t('editItem')}</h3>
+    <form id="item-form" onsubmit="saveItem(event,'${id}')">
+      <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('itemName')}</label><input name="name" class="input" value="${esc(item.name)}" required></div>
+      <div class="mb-4"><label class="block text-sm font-medium mb-1.5">${t('itemDesc')}</label><textarea name="desc" class="input" rows="2">${esc(item.description||'')}</textarea></div>
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div><label class="block text-sm font-medium mb-1.5">${t('itemPrice')}</label><input name="price" type="number" step="0.01" min="0" class="input" value="${item.price}" required></div>
+        <div><label class="block text-sm font-medium mb-1.5">${t('itemCategory')}</label><select name="category" class="input">${CATS.map(c=>`<option value="${c}" ${item.category===c?'selected':''}>${t(CAT_KEYS[c])}</option>`).join('')}</select></div>
+      </div>
+      <div class="flex gap-3"><button type="button" class="btn btn-ghost flex-1" onclick="closeModal()">${t('close')}</button><button type="submit" class="btn btn-primary flex-1">${t('save')}</button></div>
+    </form>`);
+};
+window.saveItem=function(e,editId){
+  e.preventDefault();const fd=new FormData(e.target);
+  const name=fd.get('name').trim(),desc=fd.get('desc').trim(),price=parseFloat(fd.get('price')),category=fd.get('category');
+  if(!name||isNaN(price)||price<0)return;
+  if(editId){DB.updateMenuItem(editId,{name,description:desc,price,category});toast(t('itemUpdated'),'success')}
+  else{DB.addMenuItem({id:uid(),name,description:desc,price,category,available:true,addedBy:S.user.id,addedAt:new Date().toISOString()});toast(t('itemAdded'),'success')}
+  closeModal();render();
+};
+window.handleDeleteItem=function(id){
+  showModal(`
+    <div class="text-center">
+      <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style="background:var(--danger-l)"><i class="fa-solid fa-trash text-2xl text-danger"></i></div>
+      <h3 class="font-display text-xl font-bold mb-2">${t('deleteItem')}</h3>
+      <p class="text-muted mb-6">${t('deleteConfirm')}</p>
+      <div class="flex gap-3">
+        <button class="btn btn-ghost flex-1" onclick="closeModal()">${t('no')}</button>
+        <button class="btn btn-danger flex-1" onclick="DB.deleteMenuItem('${id}');closeModal();toast('${t('itemDeleted')}','success');render()">${t('yes')}</button>
+      </div>
+    </div>`);
+};
+
+/* ========== WEEKLY ORDERS (ADMIN) ========== */
+function renderWeeklyOrders(){
+  const monday=getMonday(new Date());monday.setDate(monday.getDate()+S.weekOffset*7);
+  const weekData=DB.getOrdersByWeek(toISO(monday));
+  const weekLabel=fmtDate(monday)+' — '+fmtDate(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+6));
+  let colsHtml=weekData.map((day,i)=>{
+    const dayName=t(DAYS[i]);const dayLabel=fmtDate(day.date);
+    const activeOrders=day.orders.filter(o=>o.status==='active');
+    const total=activeOrders.reduce((s,o)=>s+Number(o.menuItemPrice),0);
+    let ordersHtml='';
+    if(day.orders.length===0){ordersHtml=`<p class="text-muted text-sm text-center py-4">${t('noOrdersDay')}</p>`}
+    else{ordersHtml=day.orders.map(o=>{
+      const user=DB.getUsers().find(u=>u.id===o.userId);
+      const cancelled=o.status==='cancelled';
+      return `<div class="p-3 rounded-lg mb-2 ${cancelled?'opacity-50':''}" style="background:var(--input)">
+        <div class="flex items-center justify-between mb-1"><span class="text-sm font-semibold truncate">${esc(user?user.fullName:'?')}</span><span class="badge ${cancelled?'badge-danger':'badge-success'} text-[10px]">${cancelled?t('statusCancelled'):t('statusActive')}</span></div>
+        <p class="text-sm">${esc(o.menuItemName)}</p>
+        <div class="flex items-center justify-between mt-2">
+          <span class="text-sm font-semibold">${t('currency')}${Number(o.menuItemPrice).toFixed(2)}</span>
+          ${!cancelled?`<button class="text-xs text-danger hover:underline cursor-pointer" onclick="adminCancelOrder('${o.id}')">${t('cancelByAdmin')}</button>`:''}
+        </div>
+      </div>`}).join('')}
+    return `<div class="week-col">
+      <div class="card p-4 h-full">
+        <div class="text-center mb-3"><p class="font-display font-bold text-sm">${dayName}</p><p class="text-muted text-xs">${dayLabel}</p></div>
+        <div class="divider" style="margin:8px 0"></div>
+        ${ordersHtml}
+        ${activeOrders.length>0?`<div class="divider" style="margin:8px 0"></div><div class="flex justify-between text-sm font-bold"><span>${t('totalForDay')}</span><span>${t('currency')}${total.toFixed(2)}</span></div>`:''}
+      </div>
+    </div>`}).join('');
+  return `<div class="fade-up">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <button class="btn btn-ghost btn-sm" onclick="S.weekOffset--;render()"><i class="fa-solid fa-chevron-left"></i>${t('prevWeek')}</button>
+      <span class="font-display font-semibold">${weekLabel}</span>
+      <button class="btn btn-ghost btn-sm" onclick="S.weekOffset++;render()">${t('nextWeek')}<i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div class="flex gap-4 overflow-x-auto pb-4">${colsHtml}</div>
+  </div>`;
+}
+function bindWeeklyOrders(){}
+window.adminCancelOrder=function(orderId){
+  showModal(`
+    <div class="text-center">
+      <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style="background:var(--danger-l)"><i class="fa-solid fa-shield-halved text-2xl text-danger"></i></div>
+      <h3 class="font-display text-xl font-bold mb-2">${t('cancelByAdmin')}</h3>
+      <p class="text-muted mb-6">${t('cancelConfirm')}</p>
+      <div class="flex gap-3">
+        <button class="btn btn-ghost flex-1" onclick="closeModal()">${t('no')}</button>
+        <button class="btn btn-danger flex-1" onclick="DB.cancelOrder('${orderId}','${S.user.id}');closeModal();toast('${t('cancelSuccessAdmin')}','success');render()">${t('yes')}</button>
+      </div>
+    </div>`);
+};
+
+/* ========== SETTINGS ========== */
+function renderSettings(){
+  const langs=[{id:'en',label:t('english')},{id:'uk',label:t('ukrainian')},{id:'cs',label:t('czech')}];
+  return `<div class="fade-up max-w-lg mx-auto space-y-6">
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold mb-4"><i class="fa-solid fa-globe mr-2 text-primary"></i>${t('language')}</h3>
+      <div class="space-y-2">${langs.map(l=>`
+        <label class="flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all hover:bg-hover ${S.lang===l.id?'bg-hover ring-1 ring-[var(--primary)]':''}">
+          <input type="radio" name="lang" value="${l.id}" ${S.lang===l.id?'checked':''} class="accent-[var(--primary)]" onchange="setLang('${l.id}')">
+          <span class="font-medium">${l.label}</span>
+        </label>`).join('')}
+      </div>
+    </div>
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold mb-4"><i class="fa-solid fa-palette mr-2 text-primary"></i>${t('theme')}</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="flex items-center gap-3 p-4 rounded-lg cursor-pointer transition-all hover:bg-hover ${S.theme==='light'?'bg-hover ring-1 ring-[var(--primary)]':''}">
+          <input type="radio" name="theme" value="light" ${S.theme==='light'?'checked':''} class="accent-[var(--primary)]" onchange="setTheme('light')">
+          <div><span class="font-medium block">${t('lightTheme')}</span><span class="text-xs text-muted">Warm & bright</span></div>
+        </label>
+        <label class="flex items-center gap-3 p-4 rounded-lg cursor-pointer transition-all hover:bg-hover ${S.theme==='dark'?'bg-hover ring-1 ring-[var(--primary)]':''}">
+          <input type="radio" name="theme" value="dark" ${S.theme==='dark'?'checked':''} class="accent-[var(--primary)]" onchange="setTheme('dark')">
+          <div><span class="font-medium block">${t('darkTheme')}</span><span class="text-xs text-muted">Easy on eyes</span></div>
+        </label>
+      </div>
+    </div>
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold mb-3"><i class="fa-solid fa-user mr-2 text-primary"></i>${t('fullName')}</h3>
+      <p class="text-muted">${esc(S.user.fullName)}</p>
+      <p class="text-muted text-sm mt-1">${esc(S.user.email)} &middot; @${esc(S.user.username)}</p>
+      <span class="badge ${S.user.role==='admin'?'badge-primary':'badge-accent'} mt-3">${S.user.role==='admin'?t('admin'):t('user')}</span>
+    </div>
+  </div>`;
+}
+function bindSettings(){}
+
+/* ========== INIT ========== */
+function init(){
+  loadPrefs();loadSession();render();
+}
+init();
+</script>
+</body>
+</html>
